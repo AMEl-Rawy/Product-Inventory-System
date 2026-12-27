@@ -1,0 +1,38 @@
+## .NET / Visual Studio / Build Outputs
+bin/
+obj/
+out/
+.vs/
+.vscode/
+.idea/
+*.user
+*.userosscache
+*.sln.docstates
+*.suo
+*.cache
+*.dbmdl
+*.dbproj.schemaview
+*.jfm
+*.pfx
+*.publishsettings
+*.pubxml.user
+
+## ASP.NET Core / Secrets
+appsettings.Local.json
+appsettings.*.Local.json
+secrets.json
+
+## Logs & Temp Files
+*.log
+*.tmp
+*.bak
+[Tt]est[Rr]esult*/
+[Bb]uild[Ll]og.*
+
+## OS Generated Files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+## Node / Frontend (if added later)
+node_modules/

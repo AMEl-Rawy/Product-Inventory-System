@@ -1,0 +1,114 @@
+@model ProductListViewModel
+
+@{
+    ViewData["Title"] = "Products";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Products</h1>
+    <a asp-action="Create" class="btn btn-primary">+ Add New Product</a>
+</div>
+
+<!-- Search & Filter -->
+<form asp-action="Index" method="get" class="row g-3 mb-4">
+    <div class="col-md-5">
+        <input type="text" name="searchTerm" value="@Model.SearchTerm" class="form-control"
+               placeholder="Search by name or SKU..." />
+    </div>
+    <div class="col-md-3">
+        <select name="category" class="form-select" asp-items="ViewBag.Categories">
+            <option value="">All Categories</option>
+        </select>
+    </div>
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-outline-primary w-100">Search</button>
+    </div>
+    <div class="col-md-2">
+        <a asp-action="Index" class="btn btn-outline-secondary w-100">Clear</a>
+    </div>
+</form>
+
+@if (!Model.Products.Any())
+{
+    <div class="alert alert-info">No products found.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Name</th>
+                    <th>SKU</th>
+                    <th>Category</th>
+                    <th class="text-end">Price</th>
+                    <th class="text-center">Stock</th>
+                    <th>Expiry Date</th>
+                    <th class="text-center">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var product in Model.Products)
+                {
+                    <tr>
+                        <td>@product.Name</td>
+                        <td><code>@product.SKU</code></td>
+                        <td>
+                            <span class="badge bg-secondary">@product.Category</span>
+                        </td>
+                        <td class="text-end">@product.Price.ToString("C")</td>
+                        <td class="text-center">
+                            @if (product.IsLowStock)
+                            {
+                                <span class="badge bg-danger">@product.StockQuantity ⚠️</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success">@product.StockQuantity</span>
+                            }
+                        </td>
+                        <td>
+                            @(product.ExpiryDate?.ToString("yyyy-MM-dd") ?? "N/A")
+                        </td>
+                        <td class="text-center">
+                            <a asp-action="Details" asp-route-id="@product.Id" class="btn btn-sm btn-info btn-action">Details</a>
+                            <a asp-action="Edit" asp-route-id="@product.Id" class="btn btn-sm btn-warning btn-action">Edit</a>
+                            <a asp-action="Restock" asp-route-id="@product.Id" class="btn btn-sm btn-success btn-action">Restock</a>
+                            <a asp-action="Delete" asp-route-id="@product.Id" class="btn btn-sm btn-danger btn-action">Delete</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <nav aria-label="Page navigation">
+        <div class="d-flex justify-content-between align-items-center">
+            <span class="text-muted">Showing page @Model.CurrentPage of @Model.TotalPages (@Model.TotalCount total products)</span>
+            <ul class="pagination">
+                <li class="page-item @(Model.HasPreviousPage ? "" : "disabled")">
+                    <a class="page-link" asp-action="Index"
+                       asp-route-searchTerm="@Model.SearchTerm"
+                       asp-route-category="@Model.SelectedCategory"
+                       asp-route-page="@(Model.CurrentPage - 1)">Previous</a>
+                </li>
+                @for (int i = 1; i <= Model.TotalPages; i++)
+                {
+                    <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
+                        <a class="page-link" asp-action="Index"
+                           asp-route-searchTerm="@Model.SearchTerm"
+                           asp-route-category="@Model.SelectedCategory"
+                           asp-route-page="@i">@i</a>
+                    </li>
+                }
+                <li class="page-item @(Model.HasNextPage ? "" : "disabled")">
+                    <a class="page-link" asp-action="Index"
+                       asp-route-searchTerm="@Model.SearchTerm"
+                       asp-route-category="@Model.SelectedCategory"
+                       asp-route-page="@(Model.CurrentPage + 1)">Next</a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+}
